@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人工智慧導論期末報告 - YOLO 演算法解析</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --bg: #f9f9f9;
+            --card: #ffffff;
+            --text: #333;
+            --accent: #27ae60;
+        }
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            margin: 0;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        section {
+            background: var(--card);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: var(--primary);
+            border-left: 6px solid var(--secondary);
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        h3 {
+            color: var(--secondary);
+            margin-top: 1.5rem;
+        }
+        p { margin-bottom: 1rem; }
+        
+        /* 表格樣式 */
+        .table-container { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #eee;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        tr:nth-child(even) { background-color: #fafafa; }
+
+        /* 卡片佈局 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .card-item {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .card-item:hover { transform: translateY(-5px); }
+        
+        .footer {
+            text-align: center;
+            padding: 3rem;
+            background: #eee;
+            color: #666;
+        }
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        ul { padding-left: 1.2rem; }
+        li { margin-bottom: 0.5rem; }
+
+        /* 步驟流程卡片 (主要運作流程) */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .step-item {
+            background: white;
+            border: 1px solid #eee;
+            border-top: 4px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .step-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        /* 時間軸樣式 (技術演進表) */
+        .timeline {
+            border-left: 4px solid var(--secondary);
+            padding-left: 1.5rem;
+            margin: 1.5rem 0 1.5rem 1rem;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.95rem;
+            top: 0.3rem;
+            width: 12px;
+            height: 12px;
+            background: var(--card);
+            border: 4px solid var(--secondary);
+            border-radius: 50%;
+        }
+        .timeline-title {
+            font-weight: bold;
+            color: var(--primary);
+            display: inline-block;
+            width: 100px;
+        }
+
+        /* 區塊間隔線 */
+        .section-divider {
+            border: 0;
+            border-top: 1px dashed #ddd;
+            margin: 2.5rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>人工智慧導期末報告 - YOLO 演算法</h1>
+    <p>by 111316042 蔡東廷</p>
+</header>
+
+<div class="container">
+    
+    <section>
+        <h2>演算法介紹</h2>
+        <p>
+            <span class="highlight">Yolo (You Only Look Once)</span> 是一種基於深度學習的實時目標檢測算法。在它問世前，主流演算法（如 R-CNN 系列）需將圖片劃分成多個區域再丟入分類器；Yolo 將這兩個步驟簡化為一個步驟，大幅加速了辨識效率。
+        </p>
+        <p>
+            Yolo 將目標偵測視為「回歸問題」，只需「看一次」圖片即可完成偵測。其運算效率極高，是目前即時影像處理的首選方案，廣泛應用於避障、自主移動、車流監控及工程瑕疵監測。
+        </p>
+
+        <hr class="section-divider">
+
+        <!-- 流程改用卡片步驟呈現 -->
+        <h3>主要運作流程</h3>
+        <div class="steps">
+            <div class="step-item">
+                <div class="step-number">01. 網格切割</div>
+                <strong>Grid Division</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.95rem;">將圖片切割成 S x S 個網格，若物件中心落在該網格內，則該網格負責偵測。</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">02. 邊界框預測</div>
+                <strong>Bounding Box</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.95rem;">預測包含 (x, y, w, h) 的邊界框以及信心分數。</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">03. 類別機率</div>
+                <strong>Class Probability</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.95rem;">預測框內物件屬於各個類別（如車、人、狗）的條件機率。</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">04. 輸出張量</div>
+                <strong>Output Tensor</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.95rem;">最終輸出一個維度為 S * S (B * 5 + C) 的張量資訊。</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">05. 非極大值抑制</div>
+                <strong>NMS</strong>
+                <p style="margin-top: 0.5rem; font-size: 0.95rem;">過濾低信心框，並透過 NMS 演算法篩選重疊框以得出最終結果。</p>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- 支柱改用 Grid 佈局呈現 -->
+        <h3>網路架構三大支柱</h3>
+        <p>YOLO 將卷積神經網路 (CNN) 巧手分為三個部分，各司其職：</p>
+        <div class="grid">
+            <div class="card-item">
+                <h4 style="color: var(--primary); margin-top: 0;">🧠 Backbone (骨幹網路)</h4>
+                <p><strong>負責「看」：</strong> 特徵提取引擎，透過層層卷積提取邊緣、紋理。早期使用 Darknet-53，後演進至 CSPDarknet。</p>
+            </div>
+            <div class="card-item">
+                <h4 style="color: var(--primary); margin-top: 0;">🔗 Neck (頸部網路)</h4>
+                <p><strong>負責「融合」：</strong> 利用 FPN 或 PANet 等技術進行特徵融合，確保對大、中、小物件皆有良好的敏感度。</p>
+            </div>
+            <div class="card-item">
+                <h4 style="color: var(--primary); margin-top: 0;">🎯 Head (頭部網路)</h4>
+                <p><strong>負責「預測」：</strong> 進行密集預測 (Dense Prediction)，直接輸出邊界框座標、信心度與類別機率。</p>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- 演進表改用時間軸 (Timeline) 呈現 -->
+        <h3>YOLO 技術演進表</h3>
+        <div class="timeline">
+            <div class="timeline-item"><span class="timeline-title">YOLOv1</span><span>開創<strong>單階段檢測</strong>，把偵測變成算數學實現極速運算。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv2</span><span>引入<strong>預設框</strong> (Anchor Boxes)，提升預測穩定度與準確率。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv3</span><span>多尺度預測，融合深淺層特徵解決小物件偵測致命傷。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv4</span><span>導入 CSPNet 架構，在不增加負擔下將精度與速度推向新高。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv5</span><span>改用 PyTorch 框架，極致工程友善度，霸佔工業界主流。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv8</span><span>升級多任務，支援影像分割與人體姿態骨架估計。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv9</span><span>導入 GELAN 架構，極度輕量化，專為物聯網設備而生。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv10</span><span><strong>移除 NMS 後處理</strong>，達成真正的端到端、無延遲運算。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv11</span><span>當前效能巔峰 (SOTA)，目前最新、最強的版本。</span></div>
+        </div>
+        <p><i>備註：目前 Yolo 正朝向輕量化發展，雖然版本已趨成熟，但在小目標偵測與高度重疊物件上仍存在誤判風險。</i></p>
+    </section>
+
+    <section>
+        <h2>AI輔助學習紀錄</h2>
+        <h3>網路架構三大支柱</h3>
+        <p>這裡AI提到Yolo將卷積神經拆分，除了了解三部分(看、融合、預測)，也讓我更加了解背後運作原理。</p>
+        
+        <!-- 圖片保留欄位 -->
+        <div style="text-align: center; margin: 1.5rem 0;">
+            <!-- 請將下方的 src 替換為實際圖片的路徑，例如: src="./images/yolo-result.jpg" -->
+            <img src="photo/1.png" alt="YOLO 偵測結果示意圖" style="max-width: 50%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+            <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 1：網路三大支柱</p>
+        </div>
+
+        <hr class="section-divider">
+
+        <h3>詳細運作模式</h3>
+        <p>詢問其運作原理以及內容，拆分成五個詳細的步驟，從最初的拆分道交叉比對，幫助我了解詳細流程。</p>
+        
+         <div style="text-align: center; margin: 1.5rem 0;">
+            <!-- 請將下方的 src 替換為實際圖片的路徑，例如: src="./images/yolo-result.jpg" -->
+            <img src="photo/2.png" alt="YOLO 偵測結果示意圖" style="max-width: 50%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+            <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 2：詳細運作模式</p>
+        </div>
+
+        <hr class="section-divider">
+
+        <h3>卷積運算模擬器</h3>
+        <p>這是最底層卷積運算的模擬器，透過此模擬器可以了解他怎麼將影像轉成右側特徵圖，抓出圖形邊緣輪廓。</p>
+        
+        <div style="display: flex; gap: 1.5rem; justify-content: center; margin: 1.5rem 0;">
+            <div style="flex: 1; text-align: center;">
+                <img src="photo/3.png" alt="YOLO 偵測結果示意圖 (左)" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+                <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 3：卷積運算模擬器 (左)</p>
+            </div>
+            <div style="flex: 1; text-align: center;">
+                <!-- 如果有第三張圖片，可以把下面的 src 換成 photo/3.png 等 -->
+                <img src="photo/4.png" alt="YOLO 偵測結果示意圖 (右)" style="max-width: 99%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+                <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 4：卷積運算模擬器 (右)</p>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <h3>NMS模擬器</h3>
+        <p>藉由NMS模擬器可以清楚知道信心度和IOU的數值改變後，家叉比對後保留的剩餘值。信心值越高過濾後剩餘的越少，NMS越高過濾後保留得越多。</p>
+        
+        <div style="display: flex; gap: 1.5rem; justify-content: center; margin: 1.5rem 0;">
+            <div style="flex: 1; text-align: center;">
+                <img src="photo/5.png" alt="YOLO 偵測結果示意圖 (左)" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+                <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 5：NMS模擬器 (左)</p>
+            </div>
+            <div style="flex: 1; text-align: center;">
+                <!-- 如果有第三張圖片，可以把下面的 src 換成 photo/3.png 等 -->
+                <img src="photo/6.png" alt="YOLO 偵測結果示意圖 (右)" style="max-width: 94%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+                <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 6：NMS模擬器 (右)</p>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <h3>其他內容</h3>
+        <p>除上述幾個模擬器和問答，我還有詢問更多關於Yolo的內容，可以總結出以下幾點:</p>
+        
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+            <div class="card-item">
+                <p>Yolo將目標偵測視為「回歸問題」，只需「看一次」圖片即可完成偵測。</p>
+            </div>
+            <div class="card-item">
+                <p>運算效率極高，是目前即時影像處理的首選方案。</p>
+            </div>
+            <div class="card-item">
+                <p>從最初的v1到v12，Yolo已經有強大又全面的功能，正朝輕量化的方向發展。</p>
+            </div>
+            <div class="card-item">
+                <p>目前針對小目標偵測和高度重疊物件有誤判風險，這部分挑戰依然存在。</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>查證與修正</h2>
+            <p>針對AI在流程中提到的NMS，以及計算輸出的方式，我查詢了多方面資料，交叉比對後得出以下心得:</p>
+            <p><strong>NMS演算法：</strong> 原本誤以為此演算法是Yolo的內部一環，但其實他也用在其他算法。除此之外，NMS也不是我一開始領解的運作模式，原以為他會直接剔除數值低的框保留最大數值框，但其實他會先從所有檢測框中找到數值最高的，再來是找到和此框重和度過高的框並剔除。</p>
+            <div style="text-align: center; margin: 1.5rem 0;">
+            <!-- 請將下方的 src 替換為實際圖片的路徑，例如: src="./images/yolo-result.jpg" -->
+            <img src="photo/7.png" alt="YOLO 偵測結果示意圖" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+            <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 7：NMS演算法運作</p>
+        </div>
+        <p>若按照我本來的理解方式便無法處理多個(類似)項目，例如兩個人臉，NMS會一直找最大值並刪除重疊過高的部分，這樣才能同時處理整張圖。</p>
+    </section>
+
+    <section>
+        <h2>視覺化</h2>
+            <div style="text-align: center; margin: 1.5rem 0;">
+            <!-- 請將下方的 src 替換為實際圖片的路徑，例如: src="./images/yolo-result.jpg" -->
+            <img src="photo/8.png" alt="YOLO 偵測結果示意圖" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+            <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 8：視覺化結果</p>
+        </div>
+        <p>透過上面統整所知道的知識，我把我統整到的所有資料交由gemini，生成一張關於Yolo的介紹圖。由這張圖可以讓第一次接觸Yolo的人清楚了解其運作原理以及發展緣由，用圖像化的模式加深印象。</p>
+    </section>
+
+
+    
+    <section>
+        <h2>Yolo 在無人機 (UAV) 的應用</h2>
+        <h3>應用場景</h3>
+        <p>Yolo最新一代的版本已具備高效率和輕量化的特性，在無人機上通常搭載嵌入式設備，在無人機本身上運算資源有限，導入Yolo正好適合這種「邊緣運算」的環境下進行實時監測。以下有幾種運用場景:</p>
+        <div class="grid">
+            <div class="card-item">
+                <h3>🔍 人員搜救</h3>
+                <p>在各種災害現場，結合紅外線熱成像儀和其他工具，有效辨識受困人員。</p>
+            </div>
+            <div class="card-item">
+                <h3>🐾 野生動物監測</h3>
+                <p>類似於人員搜救功能，結合各種儀器在野外監測動物活動跡象，或保育類動物數量監測等。</p>
+            </div>
+            <div class="card-item">
+                <h3>🚀 無人機避障與自主飛行</h3>
+                <p>透過辨識各種障礙物，結合路徑規劃演算法自動避開，另可以運用在自動返航或精準降落等。</p>
+            </div>
+            <div class="card-item">
+                <h3>🏗️ 工業巡視</h3>
+                <p>自動巡檢辨識電塔損毀，外牆破損等。</p>
+            </div>
+            <div class="card-item">
+                <h3>🌽 精準農業</h3>
+                <p>辨識農作物生長狀態/雜草等，精準噴灑農藥會肥料等。</p>
+            </div>
+            <div class="card-item">
+                <h3>🛡️ 軍事與特殊挑戰</h3>
+                <p>可以有效辨識敵方裝甲車/火力點/人員等。</p>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <h3>挑戰與未來展望</h3>
+        <p>目前的Yolo演算法已可完成大部分工作，但還有部分功能具特殊挑戰，包括以下幾點 :</p>
+        <div class="grid">
+            <div class="card-item">
+                <h3>視角問題 </h3>
+                <p>無人機俯拍是教會導致演算法可能無法有效辨識，需透過不同角度偵測來完成，或是透過計算鏡頭度數進行影像修正補償。</p>
+            </div>
+            <div class="card-item">
+                <h3>小目標偵測</h3>
+                <p>目前的版本雖可以完成部分小目標偵測，但在更高的高空可能會有辨識問題，需增加解析度或是增強演算法偵測細節敏感度。</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>總結&反思</h2>
+        <p>如今的Yolo已經發展相當成熟，從最初的優化到現在高效率辨識，Yolo已經可以完成很大一部分的辨識工作，生活中也會有許多類似的蹤跡。透過這次詳細的學習，從各版本的進化，實際運作的步驟，到最後演算法的篩選，再到各方面應用和挑戰，我已經有更詳細的了解。</p>
+        <p>這次藉由AI學習關於Yolo的知識，有效加快我認識演算法的來由，尤其是最初完全不了解的狀態下，我可以先有初步的認知再去查詢更多專業的網頁，AI可以針對各個狀態的問題進行回答，從最簡單的問題到有點難度的問題。但他也有部分不方便的地方，在比較艱深的地方，我常常會不理解他的意思，需要透過多方查詢網頁來核對，有時候AI也會有理解錯誤的地方。經過這次學習我從完全不了解Yolo演算法到現在有了相當的認知，AI占了功不可沒的地位，也激發了我對不同的影像辨識演算法認識的興趣。</p>
+    </section>
+
+
+    <section>
+        <h2>參考資料</h2>
+        <ul>
+            <li><a href="	https://chih-sheng-huang821.medium.com/%E6%B7%B1%E5%BA%A6%E5%AD%B8%E7%BF%92-%E7%89%A9%E4%BB%B6%E5%81%B5%E6%B8%AC-you-only-look-once-yolo-4fb9cf49453c">深度學習-物件偵測 YOLO (Medium)</a></li>
+            <li><a href="	https://blog.csdn.net/HUANGXIN9898/article/details/150222920">NMS 演算法詳解 (CSDN)</a></li>
+            <li><a href="https://zhuanlan.zhihu.com/p/94986199">知乎 Yolo 深度解析</a></li>
+            <li><a href="	https://blog.csdn.net/DFCED/article/details/105157452">图解目标检测 之 YOLO 算法 最全原理详解</a></li>
+        </ul>
+    </section>
+
+</div>
+
+<div class="footer">
+    <p>© 2026 國立台北教育大學 資科系 - 111316042 蔡東廷</p>
+    <p>人工智慧導論期末報告成果展示</p>
+</div>
+
+</body>
+</html>
