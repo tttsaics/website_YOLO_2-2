@@ -162,7 +162,7 @@
 <body>
 
 <header>
-    <h1>人工智慧導期末報告 - YOLO 演算法</h1>
+    <h1>人工智慧導論期末報告 - YOLO 演算法</h1>
     <p>by 111316042 蔡東廷</p>
 </header>
 
@@ -213,7 +213,7 @@
 
         <!-- 支柱改用 Grid 佈局呈現 -->
         <h3>網路架構三大支柱</h3>
-        <p>YOLO 將卷積神經網路 (CNN) 巧手分為三個部分，各司其職：</p>
+        <p>YOLO 將卷積神經網路 (CNN) 巧妙分為三個部分，各司其職：</p>
         <div class="grid">
             <div class="card-item">
                 <h4 style="color: var(--primary); margin-top: 0;">🧠 Backbone (骨幹網路)</h4>
@@ -238,7 +238,7 @@
             <div class="timeline-item"><span class="timeline-title">YOLOv2</span><span>引入<strong>預設框</strong> (Anchor Boxes)，提升預測穩定度與準確率。</span></div>
             <div class="timeline-item"><span class="timeline-title">YOLOv3</span><span>多尺度預測，融合深淺層特徵解決小物件偵測致命傷。</span></div>
             <div class="timeline-item"><span class="timeline-title">YOLOv4</span><span>導入 CSPNet 架構，在不增加負擔下將精度與速度推向新高。</span></div>
-            <div class="timeline-item"><span class="timeline-title">YOLOv5</span><span>改用 PyTorch 框架，極致工程友善度，霸佔工業界主流。</span></div>
+            <div class="timeline-item"><span class="timeline-title">YOLOv5</span><span>改用 PyTorch 框架，極致工程友善度，成為工業界主流。</span></div>
             <div class="timeline-item"><span class="timeline-title">YOLOv8</span><span>升級多任務，支援影像分割與人體姿態骨架估計。</span></div>
             <div class="timeline-item"><span class="timeline-title">YOLOv9</span><span>導入 GELAN 架構，極度輕量化，專為物聯網設備而生。</span></div>
             <div class="timeline-item"><span class="timeline-title">YOLOv10</span><span><strong>移除 NMS 後處理</strong>，達成真正的端到端、無延遲運算。</span></div>
@@ -262,7 +262,7 @@
         <hr class="section-divider">
 
         <h3>詳細運作模式</h3>
-        <p>詢問其運作原理以及內容，拆分成五個詳細的步驟，從最初的拆分道交叉比對，幫助我了解詳細流程。</p>
+        <p>詢問其運作原理以及內容，拆分成五個詳細的步驟，從最初的拆分到交叉比對，幫助我了解詳細流程。</p>
         
          <div style="text-align: center; margin: 1.5rem 0;">
             <!-- 請將下方的 src 替換為實際圖片的路徑，例如: src="./images/yolo-result.jpg" -->
@@ -290,7 +290,7 @@
         <hr class="section-divider">
 
         <h3>NMS模擬器</h3>
-        <p>藉由NMS模擬器可以清楚知道信心度和IOU的數值改變後，家叉比對後保留的剩餘值。信心值越高過濾後剩餘的越少，NMS越高過濾後保留得越多。</p>
+        <p>藉由NMS模擬器可以清楚知道信心度和IOU的數值改變後，交叉比對後保留的剩餘值。信心值越高過濾後剩餘的越少，NMS越高過濾後保留得越多。</p>
         
         <div style="display: flex; gap: 1.5rem; justify-content: center; margin: 1.5rem 0;">
             <div style="flex: 1; text-align: center;">
@@ -328,7 +328,7 @@
     <section>
         <h2>查證與修正</h2>
             <p>針對AI在流程中提到的NMS，以及計算輸出的方式，我查詢了多方面資料，交叉比對後得出以下心得:</p>
-            <p><strong>NMS演算法：</strong> 原本誤以為此演算法是Yolo的內部一環，但其實他也用在其他算法。除此之外，NMS也不是我一開始領解的運作模式，原以為他會直接剔除數值低的框保留最大數值框，但其實他會先從所有檢測框中找到數值最高的，再來是找到和此框重和度過高的框並剔除。</p>
+            <p><strong>NMS演算法：</strong> 原本誤以為此演算法是Yolo的內部一環，但其實他也用在其他算法。除此之外，NMS也不是我一開始理解的運作模式，原以為他會直接剔除數值低的框保留最大數值框，但其實他會先從所有檢測框中找到數值最高的，再來是找到和此框重和度過高的框並剔除。</p>
             <div style="text-align: center; margin: 1.5rem 0;">
             <!-- 請將下方的 src 替換為實際圖片的路徑，例如: src="./images/yolo-result.jpg" -->
             <img src="photo/7.png" alt="YOLO 偵測結果示意圖" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
@@ -344,7 +344,7 @@
             <img src="photo/8.png" alt="YOLO 偵測結果示意圖" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
             <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">圖 8：視覺化結果</p>
         </div>
-        <p>透過上面統整所知道的知識，我把我統整到的所有資料交由gemini，生成一張關於Yolo的介紹圖。由這張圖可以讓第一次接觸Yolo的人清楚了解其運作原理以及發展緣由，用圖像化的模式加深印象。</p>
+        <p>透過上面統整所知道的知識，我把我統整到的所有資料交由Gemini，生成一張關於Yolo的介紹圖。由這張圖可以讓第一次接觸Yolo的人清楚了解其運作原理以及發展緣由，用圖像化的模式加深印象。</p>
     </section>
 
 
@@ -352,7 +352,7 @@
     <section>
         <h2>Yolo 在無人機 (UAV) 的應用</h2>
         <h3>應用場景</h3>
-        <p>Yolo最新一代的版本已具備高效率和輕量化的特性，在無人機上通常搭載嵌入式設備，在無人機本身上運算資源有限，導入Yolo正好適合這種「邊緣運算」的環境下進行實時監測。以下有幾種運用場景:</p>
+        <p>Yolo最新一代的版本已具備高效率和輕量化的特性，在無人機上通常搭載嵌入式設備，由於無人機本身上運算資源有限，導入Yolo正好適合這種「邊緣運算」的環境下進行實時監測。以下有幾種運用場景 :</p>
         <div class="grid">
             <div class="card-item">
                 <h3>🔍 人員搜救</h3>
@@ -372,7 +372,7 @@
             </div>
             <div class="card-item">
                 <h3>🌽 精準農業</h3>
-                <p>辨識農作物生長狀態/雜草等，精準噴灑農藥會肥料等。</p>
+                <p>辨識農作物生長狀態/雜草等，精準噴灑農藥或肥料等。</p>
             </div>
             <div class="card-item">
                 <h3>🛡️ 軍事與特殊挑戰</h3>
@@ -387,7 +387,7 @@
         <div class="grid">
             <div class="card-item">
                 <h3>視角問題 </h3>
-                <p>無人機俯拍是教會導致演算法可能無法有效辨識，需透過不同角度偵測來完成，或是透過計算鏡頭度數進行影像修正補償。</p>
+                <p>無人機俯拍視角會導致演算法可能無法有效辨識，需透過不同角度偵測來完成，或是透過計算鏡頭度數進行影像修正補償。</p>
             </div>
             <div class="card-item">
                 <h3>小目標偵測</h3>
@@ -398,8 +398,8 @@
 
     <section>
         <h2>總結&反思</h2>
-        <p>如今的Yolo已經發展相當成熟，從最初的優化到現在高效率辨識，Yolo已經可以完成很大一部分的辨識工作，生活中也會有許多類似的蹤跡。透過這次詳細的學習，從各版本的進化，實際運作的步驟，到最後演算法的篩選，再到各方面應用和挑戰，我已經有更詳細的了解。</p>
-        <p>這次藉由AI學習關於Yolo的知識，有效加快我認識演算法的來由，尤其是最初完全不了解的狀態下，我可以先有初步的認知再去查詢更多專業的網頁，AI可以針對各個狀態的問題進行回答，從最簡單的問題到有點難度的問題。但他也有部分不方便的地方，在比較艱深的地方，我常常會不理解他的意思，需要透過多方查詢網頁來核對，有時候AI也會有理解錯誤的地方。經過這次學習我從完全不了解Yolo演算法到現在有了相當的認知，AI占了功不可沒的地位，也激發了我對不同的影像辨識演算法認識的興趣。</p>
+        <p>如今的Yolo已經發展相當成熟，從最初的優化到現在高效率辨識，Yolo已經可以完成很大一部分的辨識工作，生活中也會有許多類似的應用。透過這次詳細的學習，從各版本的進化，實際運作的步驟，到最後演算法的篩選，再到各方面應用和挑戰，我已經有更詳細的了解。</p>
+        <p>這次藉由AI學習關於Yolo的知識，有效加快我認識演算法的背景，尤其是最初完全不了解的狀態下，我可以先有初步的認知再去查詢更多專業的網頁，AI可以針對各個狀態的問題進行回答，從最簡單的問題到有點難度的問題。但他也有部分不方便的地方，在比較艱深的地方，我常常會不理解他的意思，需要透過多方查詢網頁來核對，有時候AI也會有理解錯誤的地方。經過這次學習我從完全不了解Yolo演算法到現在有了相當的認知，AI占了功不可沒的地位，也激發了我對不同的影像辨識演算法認識的興趣。</p>
     </section>
 
 
